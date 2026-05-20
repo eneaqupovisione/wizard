@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lo Stregone Errante</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0f; --surface:#111118; --surface2:#1a1a24; --border:#2a2a3a;
+  --text:#d4c9b0; --text-dim:#7a7060; --gold:#c9a84c; --gold-dim:#7a6030;
+  --red:#8b2020; --red-bright:#c43030; --purple:#6b3fa0; --purple-bright:#9b6fd0;
+  --green:#2a6b3a; --green-bright:#4a9b5a; --rare:#2a4a7a; --rare-bright:#4a7abf;
+  --legendary:#6b4a10; --legendary-bright:#c9842c; --teal:#1a5a5a; --teal-bright:#3a9a9a;
+  --common:#2a2a3a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'IM Fell English',serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse at 20% 50%,rgba(107,63,160,0.08) 0%,transparent 60%),
+  radial-gradient(ellipse at 80% 20%,rgba(139,32,32,0.06) 0%,transparent 50%),
+  radial-gradient(ellipse at 60% 80%,rgba(42,74,122,0.06) 0%,transparent 50%);
+  pointer-events:none}
+.particle{position:fixed;width:2px;height:2px;border-radius:50%;background:var(--gold);
+  opacity:0;animation:float-particle linear infinite;pointer-events:none}
+@keyframes float-particle{
+  0%{opacity:0;transform:translateY(100vh) translateX(0)}
+  10%{opacity:0.6}90%{opacity:0.3}
+  100%{opacity:0;transform:translateY(-20px) translateX(var(--drift))}}
+.popup{width:420px;max-height:92vh;overflow-y:auto;background:var(--surface);
+  border:1px solid var(--border);border-radius:2px;position:relative;
+  box-shadow:0 0 60px rgba(107,63,160,0.15),0 0 120px rgba(107,63,160,0.05),
+  inset 0 1px 0 rgba(201,168,76,0.1);animation:appear 0.6s cubic-bezier(0.16,1,0.3,1)}
+.popup::-webkit-scrollbar{width:4px}
+.popup::-webkit-scrollbar-track{background:var(--surface)}
+.popup::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+@keyframes appear{from{opacity:0;transform:translateY(20px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.close-x{position:absolute;top:10px;left:14px;background:none;border:none;
+  color:var(--text-dim);font-size:16px;cursor:pointer;font-family:'Cinzel',serif;
+  transition:color 0.2s;z-index:10;line-height:1}
+.close-x:hover{color:var(--red-bright)}
+.popup::after{content:'✦';position:absolute;color:var(--gold-dim);font-size:10px;opacity:0.5;top:8px;right:12px}
+.mood-section{padding:28px 28px 20px;text-align:center;border-bottom:1px solid var(--border)}
+.mood-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:8px}
+.mood-value{font-family:'Cinzel',serif;font-size:18px;font-weight:600;margin-bottom:10px;transition:color 0.5s}
+.mood-description{font-style:italic;font-size:13px;color:var(--text-dim);line-height:1.5;max-width:320px;margin:0 auto}
+.mood-stars{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.mood-star{font-size:11px;color:var(--text-dim);transition:color 0.3s}
+.mood-star.active{color:var(--gold)}
+.divider{display:flex;align-items:center;gap:10px;padding:0 20px;margin:4px 0}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.divider span{font-size:10px;color:var(--text-dim);letter-spacing:2px;font-family:'Cinzel',serif}
+.inventory{padding:12px 20px}
+.item-btn{width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:2px;padding:12px 14px;margin-bottom:6px;cursor:pointer;
+  display:flex;align-items:center;gap:10px;transition:all 0.2s;position:relative;text-align:left}
+.item-btn:hover{border-color:var(--gold-dim);background:#1e1e28}
+.item-btn.expanded{border-color:var(--gold)}
+.item-icon{font-size:18px;width:28px;text-align:center;flex-shrink:0}
+.item-info{flex:1}
+.item-name{font-family:'Cinzel',serif;font-size:12px;color:var(--text);display:flex;align-items:center;gap:6px}
+.item-desc{font-size:11px;color:var(--text-dim);margin-top:2px;font-style:italic}
+.item-price{font-family:'Cinzel',serif;font-size:12px;color:var(--gold);flex-shrink:0}
+.badge{font-size:8px;font-family:'Cinzel',serif;letter-spacing:1px;padding:2px 5px;border-radius:1px;font-weight:600}
+.badge.comune{background:var(--common);color:var(--text-dim)}
+.badge.raro{background:var(--rare);color:var(--rare-bright)}
+.badge.leggendario{background:var(--legendary);color:var(--legendary-bright)}
+.badge.maledetto{background:var(--red);color:#ff8080}
+.item-panel{display:none;padding:0 14px 12px;margin-top:-6px;margin-bottom:6px;
+  background:var(--surface2);border:1px solid var(--gold-dim);border-top:none;
+  border-radius:0 0 2px 2px;animation:slide-down 0.2s ease}
+.item-panel.open{display:block}
+@keyframes slide-down{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.item-effects{font-size:11px;color:var(--text-dim);font-style:italic;line-height:1.6;
+  padding:10px 0 8px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.panel-actions{display:flex;gap:8px}
+.btn{flex:1;padding:8px;border:1px solid;border-radius:1px;font-family:'Cinzel',serif;
+  font-size:10px;letter-spacing:1px;cursor:pointer;transition:all 0.2s;text-transform:uppercase}
+.btn-buy{background:transparent;border-color:var(--gold);color:var(--gold)}
+.btn-buy:hover{background:var(--gold);color:var(--bg)}
+.btn-buy:disabled{opacity:0.3;cursor:not-allowed}
+.btn-trade{background:transparent;border-color:var(--rare-bright);color:var(--rare-bright)}
+.btn-trade:hover{background:var(--rare-bright);color:var(--bg)}
+.btn-trade-leg{background:transparent;border-color:var(--legendary-bright);color:var(--legendary-bright)}
+.btn-trade-leg:hover{background:var(--legendary-bright);color:var(--bg)}
+.footer-section{padding:14px 20px;border-top:1px solid var(--border)}
+.valuta-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.valuta-label{font-family:'Cinzel',serif;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase}
+.valuta-amount{font-family:'Cinzel',serif;font-size:16px;color:var(--gold)}
+.footer-btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btn-secondary{background:transparent;border:1px solid;padding:9px;border-radius:1px;
+  font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;cursor:pointer;
+  text-transform:uppercase;transition:all 0.2s}
+.btn-zaino{border-color:var(--purple);color:var(--purple-bright)}
+.btn-zaino:hover{border-color:var(--purple-bright);background:rgba(107,63,160,0.1)}
+.btn-richiedi{border-color:var(--green);color:var(--green-bright)}
+.btn-richiedi:hover{border-color:var(--green-bright);background:rgba(42,107,58,0.1)}
+.btn-dialoga{border-color:var(--teal);color:var(--teal-bright)}
+.btn-dialoga:hover{border-color:var(--teal-bright);background:rgba(26,90,90,0.15)}
+.btn-mancia{border-color:var(--gold-dim);color:var(--gold-dim)}
+.btn-mancia:hover{border-color:var(--gold);color:var(--gold)}
+.btn-recensione{border-color:#5a3a6a;color:#b07ad0}
+.btn-recensione:hover{border-color:#b07ad0;background:rgba(90,58,106,0.15)}
+.btn-vendi{border-color:#5a4a1a;color:#c0943a}
+.btn-vendi:hover{border-color:#c0943a;background:rgba(90,74,26,0.15)}
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:100;
+  align-items:center;justify-content:center;animation:fade-in 0.2s}
+.overlay.open{display:flex}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.modal{width:380px;background:var(--surface);border:1px solid var(--border);
+  border-radius:2px;padding:24px;box-shadow:0 0 40px rgba(107,63,160,0.2);
+  animation:appear 0.3s cubic-bezier(0.16,1,0.3,1)}
+.modal-title{font-family:'Cinzel',serif;font-size:13px;letter-spacing:3px;
+  color:var(--text-dim);text-transform:uppercase;text-align:center;margin-bottom:6px}
+.modal-subtitle{font-size:11px;color:var(--text-dim);font-style:italic;text-align:center;margin-bottom:16px}
+/* ZAINO */
+.zaino-tabs{display:flex;margin-bottom:14px;border:1px solid var(--border)}
+.zaino-tab{flex:1;padding:7px;background:transparent;border:none;font-family:'Cinzel',serif;
+  font-size:9px;letter-spacing:1px;color:var(--text-dim);cursor:pointer;text-transform:uppercase;transition:all 0.2s}
+.zaino-tab.active{background:var(--surface2);color:var(--text)}
+.zaino-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px;min-height:110px}
+.zaino-slot{aspect-ratio:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:2px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;cursor:default;transition:all 0.2s;position:relative}
+.zaino-slot.has-item{cursor:pointer}
+.zaino-slot.has-item:hover{border-color:var(--gold-dim)}
+.zaino-slot.highlighted{border-color:var(--gold);background:rgba(201,168,76,0.1);
+  box-shadow:0 0 8px rgba(201,168,76,0.2);cursor:pointer}
+.zaino-slot.highlighted:hover{background:rgba(201,168,76,0.2)}
+.zaino-slot.sell-selected{border-color:var(--red-bright);background:rgba(196,48,48,0.15)}
+.zaino-slot.empty{opacity:0.25}
+.slot-rarity{position:absolute;bottom:2px;right:3px;font-size:7px;font-family:'Cinzel',serif;color:var(--text-dim)}
+.slot-rarity.raro{color:var(--rare-bright)}
+.slot-rarity.leggendario{color:var(--legendary-bright)}
+.slot-count{position:absolute;top:2px;left:4px;font-size:8px;font-family:'Cinzel',serif;color:var(--gold-dim)}
+.slot-scad{position:absolute;bottom:2px;left:3px;font-size:7px;color:var(--text-dim)}
+.slot-panel{background:var(--surface2);border:1px solid var(--gold-dim);padding:10px 12px;
+  border-radius:2px;margin-bottom:12px;display:none;animation:slide-down 0.15s ease}
+.slot-panel.open{display:block}
+.slot-panel-name{font-family:'Cinzel',serif;font-size:11px;color:var(--text);margin-bottom:8px}
+.slot-panel-btns{display:flex;gap:6px}
+.btn-use{flex:1;padding:7px;border:1px solid var(--green-bright);color:var(--green-bright);
+  background:transparent;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;
+  cursor:pointer;text-transform:uppercase;transition:all 0.2s;border-radius:1px}
+.btn-use:hover{background:var(--green-bright);color:var(--bg)}
+.btn-throw{flex:1;padding:7px;border:1px solid var(--red);color:#ff6060;
+  background:transparent;font-family:'Cinzel',serif;font-size:9px;letter-spacing:1px;
+  cursor:pointer;text-transform:uppercase;transition:all 0.2s;border-radius:1px}
+.btn-throw:hover{background:var(--red-bright);color:#fff}
+.modal-close{width:100%;padding:9px;background:transparent;border:1px solid var(--border);
+  color:var(--text-dim);font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;
+  text-transform:uppercase;cursor:pointer;transition:all 0.2s}
+.modal-close:hover{border-color:var(--text-dim);color:var(--text)}
+.sell-total{text-align:center;font-family:'Cinzel',serif;font-size:12px;color:var(--gold);
+  margin-bottom:10px;min-height:18px}
+.btn-confirm-sell{width:100%;padding:9px;border:1px solid var(--gold);color:var(--gold);
+  background:transparent;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;
+  cursor:pointer;text-transform:uppercase;transition:all 0.2s;border-radius:1px;margin-bottom:8px}
+.btn-confirm-sell:hover{background:var(--gold);color:var(--bg)}
+.btn-confirm-sell:disabled{opacity:0.3;cursor:not-allowed}
+/* DIALOGA */
+.dialoga-output{background:var(--surface2);border:1px solid var(--border);padding:14px;
+  border-radius:2px;margin-bottom:14px;font-style:italic;font-size:13px;color:var(--text-dim);
+  line-height:1.6;min-height:80px;text-align:center;transition:opacity 0.4s}
+.dialoga-cost{font-family:'Cinzel',serif;font-size:10px;letter-spacing:1px;color:var(--text-dim);text-align:center;margin-bottom:12px}
+.btn-dialoga-ask{width:100%;padding:10px;border:1px solid var(--teal-bright);color:var(--teal-bright);
+  background:transparent;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;
+  cursor:pointer;text-transform:uppercase;transition:all 0.2s;border-radius:1px;margin-bottom:8px}
+.btn-dialoga-ask:hover{background:var(--teal-bright);color:var(--bg)}
+/* RECENSIONE */
+.recensione-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-family:'IM Fell English',serif;font-size:13px;padding:12px;
+  border-radius:2px;resize:none;height:100px;margin-bottom:10px;outline:none;transition:border-color 0.2s}
+.recensione-textarea:focus{border-color:var(--gold-dim)}
+.recensione-textarea::placeholder{color:var(--text-dim);font-style:italic}
+.btn-send-recensione{width:100%;padding:10px;border:1px solid #b07ad0;color:#b07ad0;
+  background:transparent;font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;
+  cursor:pointer;text-transform:uppercase;transition:all 0.2s;border-radius:1px;margin-bottom:8px}
+.btn-send-recensione:hover{background:#b07ad0;color:var(--bg)}
+/* DIARIO */
+.diario-list{list-style:none;margin-bottom:14px;max-height:180px;overflow-y:auto}
+.diario-list::-webkit-scrollbar{width:3px}
+.diario-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.diario-entry{padding:10px 12px;border-bottom:1px solid var(--border);animation:slide-down 0.2s ease}
+.diario-entry:last-child{border-bottom:none}
+.diario-massima{font-style:italic;font-size:13px;color:var(--text);line-height:1.5;margin-bottom:4px}
+.diario-data{font-family:'Cinzel',serif;font-size:8px;letter-spacing:1px;color:var(--text-dim)}
+.diario-empty{font-style:italic;font-size:12px;color:var(--text-dim);text-align:center;padding:20px 0}
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:var(--surface2);border:1px solid var(--gold-dim);color:var(--text);
+  padding:10px 20px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;
+  border-radius:1px;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;z-index:300}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="particles"></div>
+
+<div class="popup">
+  <button class="close-x" onclick="showToast('Arrivederci, viaggiatore...')">✕</button>
+
+  <div class="mood-section">
+    <div class="mood-label">Umore dello Stregone</div>
+    <div class="mood-value" id="moodValue">—</div>
+    <div class="mood-description" id="moodDesc">—</div>
+    <div class="mood-stars" id="moodStars"></div>
+  </div>
+
+  <div class="divider" style="margin-top:12px"><span>Inventario</span></div>
+  <div class="inventory" id="inventory"></div>
+
+  <div class="footer-section">
+    <div class="valuta-row">
+      <span class="valuta-label">Valuta Disponibile</span>
+      <span class="valuta-amount" id="valutaDisplay">◈ 0</span>
+    </div>
+    <div class="footer-btns">
+      <button class="btn-secondary btn-zaino"      onclick="openZaino()">⬡ Zaino</button>
+      <button class="btn-secondary btn-richiedi"   onclick="showToast('Disponibile prossimamente')">✦ Richiedi</button>
+      <button class="btn-secondary btn-dialoga"    onclick="openDialoga()">◎ Dialoga</button>
+      <button class="btn-secondary btn-mancia"     onclick="lasciareMancia()">◈ Lascia Mancia</button>
+      <button class="btn-secondary btn-recensione" onclick="openRecensione()">✎ Recensione</button>
+      <button class="btn-secondary btn-vendi"      onclick="openVendi()">⇄ Vendi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ZAINO -->
+<div class="overlay" id="zainoOverlay">
+  <div class="modal">
+    <div class="modal-title">⬡ Zaino</div>
+    <div class="zaino-tabs">
+      <button class="zaino-tab active" id="tabAttivi"   onclick="switchTab('attivi')">Attivi</button>
+      <button class="zaino-tab"        id="tabRaccolti" onclick="switchTab('raccolti')">Raccolti</button>
+      <button class="zaino-tab"        id="tabDiario"   onclick="switchTab('diario')">Diario</button>
+    </div>
+    <div class="zaino-grid" id="zainoGrid"></div>
+    <ul class="diario-list" id="diarioList" style="display:none"></ul>
+    <div class="slot-panel" id="slotPanel">
+      <div class="slot-panel-name" id="slotPanelName">—</div>
+      <div class="slot-panel-btns">
+        <button class="btn-use"   onclick="useSlotItem()">▶ Usa</button>
+        <button class="btn-throw" onclick="throwSlotItem()">✕ Butta</button>
+      </div>
+    </div>
+    <button class="modal-close" onclick="closeModal('zainoOverlay')">Chiudi</button>
+  </div>
+</div>
+
+<!-- VENDI -->
+<div class="overlay" id="vendiOverlay">
+  <div class="modal">
+    <div class="modal-title">⇄ Vendi Oggetti</div>
+    <div class="modal-subtitle">Seleziona gli oggetti da cedere (ricevi il 40% del valore)</div>
+    <div class="zaino-grid" id="vendiGrid"></div>
+    <div class="sell-total" id="sellTotal"></div>
+    <button class="btn-confirm-sell" id="btnConfirmSell" onclick="confirmSell()" disabled>Conferma Vendita</button>
+    <button class="modal-close" onclick="closeModal('vendiOverlay')">Annulla</button>
+  </div>
+</div>
+
+<!-- DIALOGA -->
+<div class="overlay" id="dialogaOverlay">
+  <div class="modal">
+    <div class="modal-title">◎ Dialoga</div>
+    <div class="modal-subtitle">Lo Stregone potrebbe rivelarti qualcosa...</div>
+    <div class="dialoga-output" id="dialogaOutput">Le parole dello Stregone appariranno qui.</div>
+    <div class="dialoga-cost">Costo: ◈ 1 moneta</div>
+    <button class="btn-dialoga-ask" onclick="askStregone()">Parla con lo Stregone</button>
+    <button class="modal-close" onclick="closeModal('dialogaOverlay')">Chiudi</button>
+  </div>
+</div>
+
+<!-- RECENSIONE -->
+<div class="overlay" id="recensioneOverlay">
+  <div class="modal">
+    <div class="modal-title">✎ Lascia una Recensione</div>
+    <div class="modal-subtitle">Le tue parole influenzano l'umore futuro dello Stregone</div>
+    <textarea class="recensione-textarea" id="recensioneText" placeholder="Scrivi la tua esperienza con gli oggetti acquistati..."></textarea>
+    <button class="btn-send-recensione" onclick="sendRecensione()">Invia Recensione</button>
+    <button class="modal-close" onclick="closeModal('recensioneOverlay')">Annulla</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MOODS = [
+  {name:'Furioso',  color:'#c43030', desc:'Lo stregone ringhia a ogni passo. I suoi occhi ardono di rosso. Meglio non avvicinarsi troppo...', stars:1},
+  {name:'Burbero',  color:'#8b5a2a', desc:'Mugugna tra sé e sé, lanciando occhiate sospettose. I prezzi sembrano più alti del solito.', stars:2},
+  {name:'Neutro',   color:'#7a7060', desc:'Non sorride, non si lamenta. È qui. Tu sei qui. Affariamo.', stars:3},
+  {name:'Contento', color:'#c9a84c', desc:'Un mezzo sorriso increspa le sue labbra. Gli oggetti brillano un poco di più oggi.', stars:4},
+  {name:'Euforico', color:'#9b6fd0', desc:'Ride tra sé in modo inquietante. La sua magia trabocca — prezzi calano, oggetti eccezionali.', stars:5}
+];
+
+const ITEMS = [
+  {id:'caffe_p', icon:'☕', name:'Caffè Piccolo',      desc:'Una tazzina. Piccola ma potente.',           effects:'Effetto: +Energia, +Focus per 3 ore\nCollaterale: se è il 2° oggi, sonno disturbato\nScadenza: oggi',                                        price:15,  rarità:'comune',     type:'white'},
+  {id:'caffe_g', icon:'🫖', name:'Caffè Grande',       desc:'Due colpi. Per i coraggiosi.',               effects:'Effetto: +Energia alta, +Focus alto per 4 ore\nCollaterale: ansia lieve, domani 0 caffè disponibili\nScadenza: oggi',                       price:38,  rarità:'comune',     type:'white'},
+  {id:'nap',     icon:'😴', name:'Power Nap',          desc:'Venti minuti di buio benedetto.',            effects:'Effetto: +Recupero, +Lucidità\nCollaterale: nessuno se < 25 min\nScadenza: oggi',                                                          price:20,  rarità:'comune',     type:'white'},
+  {id:'anime',   icon:'🎌', name:'Episodio Anime',     desc:'Un episodio. Solo uno.',                     effects:'Effetto: +Zen, +Relax\nCollaterale: se ne compri 3+, effetto si azzera\nScadenza: oggi',                                                    price:25,  rarità:'comune',     type:'white'},
+  {id:'junk',    icon:'🍔', name:'Veleno Saporito',    desc:'Lo sai che non dovresti. Lo compri lo stesso.', effects:'Effetto: +Piacere immediato (superficiale)\nCollaterale: flag negativo attivo 12 ore\nNessun boost HUD',                              price:10,  rarità:'comune',     type:'black'},
+  {id:'screen',  icon:'📱', name:'Nebbia Digitale',    desc:'Scroll infinito. Il tempo scompare.',        effects:'Effetto: +Distrazione superficiale\nCollaterale: flag negativo attivo, -Focus 2 ore\nNessun boost HUD',                                     price:5,   rarità:'comune',     type:'black'},
+  {id:'frag',    icon:'🔷', name:'Frammento di Potere',desc:'Vibra di energia strana. Solo in cambio.',   effects:'Effetto: sblocca una card bonus nel calendario\nDurata: permanente\nRichiede: oggetto ≥ raro in cambio',                                     price:null,rarità:'raro',       type:'rare'},
+  {id:'artefatto',icon:'🌟',name:"Artefatto dell'Errante",desc:'Non chiede prezzo. Chiede altro.',        effects:'Effetto: sposta una card nel calendario\nDurata: 1 utilizzo\nRichiede: oggetto leggendario in cambio',                                       price:null,rarità:'leggendario',type:'legendary'}
+];
+
+const BASE_PRICES = {comune:15, raro:60, leggendario:180};
+const RAR_ORDER   = {comune:0, raro:1, leggendario:2};
+const SELL_RATIO  = 0.4;
+
+const MASSIME = [
+  'Chi accumula senza spendere costruisce muri, non ponti.',
+  'Il mattino rivela ciò che la sera nasconde. Completa prima che il sole cada.',
+  'Non tutti i tesori si trovano cercando. Alcuni attendono che tu smetta di cercare.',
+  'La disciplina è silenziosa. Il rimpianto è rumoroso.',
+  'Ogni passo compiuto oggi è un debito in meno con il te di domani.',
+];
+
+const state = {
+  valuta: 240,
+  moodLevel: 0,
+  manciaData: false,
+  tradeTarget: null,
+  selectedSlot: null,
+  sellSelected: new Set(),
+  zainoTab: 'attivi',
+  diario: [],
+  zaino: {
+    attivi: [
+      {icon:'☕', name:'Caffè Piccolo', rarità:'comune', qty:2, scad:'2g'},
+      {icon:'😴', name:'Power Nap',     rarità:'comune', qty:1, scad:'3g'},
+      null,null,null, null,null,null,null,null
+    ],
+    raccolti: [
+      {icon:'🔷', name:'Frammento di Potere',    rarità:'raro',        qty:1, scad:null},
+      {icon:'🌟', name:"Artefatto dell'Errante", rarità:'leggendario', qty:1, scad:null},
+      {icon:'🌿', name:'Erba Antica',             rarità:'comune',      qty:1, scad:null},
+      null,null, null,null,null,null,null
+    ]
+  }
+};
+
+function init() {
+  createParticles();
+  const h = new Date().getHours();
+  let base = h<8?4 : h<12?3 : h<16?2 : 1;
+  state.moodLevel = Math.max(0, Math.min(4, base + Math.floor(Math.random()*3)-1));
+  renderMood(); renderInventory(); renderValuta();
+}
+
+function createParticles() {
+  const c = document.getElementById('particles');
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div'); p.className='particle';
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(8+Math.random()*12)+'s';
+    p.style.animationDelay=(Math.random()*10)+'s';
+    p.style.setProperty('--drift',(Math.random()*60-30)+'px');
+    c.appendChild(p);
+  }
+}
+
+function renderMood() {
+  const m=MOODS[state.moodLevel];
+  document.getElementById('moodValue').textContent=m.name;
+  document.getElementById('moodValue').style.color=m.color;
+  document.getElementById('moodDesc').textContent=m.desc;
+  const s=document.getElementById('moodStars'); s.innerHTML='';
+  for(let i=0;i<5;i++){
+    const st=document.createElement('span');
+    st.className='mood-star'+(i<m.stars?' active':'');
+    st.textContent='★'; s.appendChild(st);
+  }
+}
+
+function renderInventory() {
+  const c=document.getElementById('inventory'); c.innerHTML='';
+  ITEMS.forEach(item=>{
+    const btn=document.createElement('div');
+    btn.className='item-btn'; btn.id='item-'+item.id;
+    const bc=item.type==='black'?'maledetto':item.rarità;
+    const bt=item.type==='black'?'MALEDETTO':item.rarità.toUpperCase();
+    const pt=item.price?`◈ ${item.price}`:'⇌ SCAMBIO';
+    const pc=item.rarità==='raro'?'var(--rare-bright)':item.rarità==='leggendario'?'var(--legendary-bright)':'var(--gold)';
+    btn.innerHTML=`<div class="item-icon">${item.icon}</div>
+      <div class="item-info">
+        <div class="item-name">${item.name}<span class="badge ${bc}">${bt}</span></div>
+        <div class="item-desc">${item.desc}</div>
+      </div>
+      <div class="item-price" style="color:${pc}">${pt}</div>`;
+    btn.onclick=()=>toggleItem(item.id);
+    c.appendChild(btn);
+
+    const panel=document.createElement('div');
+    panel.className='item-panel'; panel.id='panel-'+item.id;
+    let ab='';
+    if(item.type==='rare'){
+      ab=`<button class="btn btn-trade" onclick="startTrade('${item.id}','raro')">⇌ Scambia (≥ Raro)</button>`;
+    } else if(item.type==='legendary'){
+      ab=`<button class="btn btn-trade-leg" onclick="startTrade('${item.id}','leggendario')">⇌ Scambia (Leggendario)</button>`;
+    } else {
+      ab=`<button class="btn btn-buy" id="buy-${item.id}" onclick="buyItem('${item.id}')" ${state.valuta<item.price?'disabled':''}>◈ Acquista per ${item.price}</button>`;
+    }
+    panel.innerHTML=`<div class="item-effects">${item.effects.replace(/\n/g,'<br>')}</div><div class="panel-actions">${ab}</div>`;
+    c.appendChild(panel);
+  });
+}
+
+function renderValuta() {
+  document.getElementById('valutaDisplay').textContent=`◈ ${state.valuta}`;
+  ITEMS.filter(i=>i.price).forEach(item=>{
+    const b=document.getElementById('buy-'+item.id);
+    if(b) b.disabled=state.valuta<item.price;
+  });
+}
+
+function renderZaino(highlightRarity=null, sellMode=false) {
+  const gridId=sellMode?'vendiGrid':'zainoGrid';
+  const grid=document.getElementById(gridId);
+  grid.innerHTML='';
+  const items=state.zaino[state.zainoTab];
+  items.forEach((item,i)=>{
+    const slot=document.createElement('div');
+    slot.className='zaino-slot'+(item?' has-item':' empty');
+    slot.dataset.index=i;
+    if(item){
+      slot.innerHTML=`<span style="font-size:20px">${item.icon}</span>`;
+      if(item.qty>1){const q=document.createElement('span');q.className='slot-count';q.textContent='×'+item.qty;slot.appendChild(q)}
+      if(item.scad){const sc=document.createElement('span');sc.className='slot-scad';sc.textContent=item.scad;slot.appendChild(sc)}
+      const rc=item.rarità==='raro'?'raro':item.rarità==='leggendario'?'leggendario':'';
+      const rar=document.createElement('span');rar.className='slot-rarity '+rc;
+      rar.textContent=item.rarità==='comune'?'C':item.rarità==='raro'?'R':'L';slot.appendChild(rar);
+
+      if(sellMode){
+        if(state.sellSelected.has(i)) slot.classList.add('sell-selected');
+        slot.onclick=()=>toggleSellSelect(i);
+      } else if(highlightRarity){
+        // accept same or higher rarity
+        if(RAR_ORDER[item.rarità]>=RAR_ORDER[highlightRarity]){
+          slot.classList.add('highlighted');
+          slot.onclick=()=>completeTrade(i);
+        }
+      } else {
+        slot.onclick=()=>selectSlot(i);
+      }
+    }
+    grid.appendChild(slot);
+  });
+}
+
+function toggleItem(id) {
+  const btn=document.getElementById('item-'+id);
+  const panel=document.getElementById('panel-'+id);
+  const open=panel.classList.contains('open');
+  document.querySelectorAll('.item-panel.open').forEach(p=>p.classList.remove('open'));
+  document.querySelectorAll('.item-btn.expanded').forEach(b=>b.classList.remove('expanded'));
+  if(!open){panel.classList.add('open');btn.classList.add('expanded')}
+}
+
+function buyItem(id) {
+  const item=ITEMS.find(i=>i.id===id);
+  if(!item||state.valuta<item.price) return;
+  state.valuta-=item.price;
+  const tab='attivi';
+  const ex=state.zaino[tab].findIndex(s=>s&&s.name===item.name);
+  if(ex!==-1){ state.zaino[tab][ex].qty++; }
+  else {
+    const empty=state.zaino[tab].findIndex(s=>s===null);
+    if(empty===-1){showToast('Zaino pieno!');return}
+    state.zaino[tab][empty]={icon:item.icon,name:item.name,rarità:item.rarità,qty:1,scad:'3g'};
+  }
+  renderValuta();
+  showToast(`${item.icon} ${item.name} aggiunto allo zaino`);
+  document.querySelectorAll('.item-panel.open').forEach(p=>p.classList.remove('open'));
+  document.querySelectorAll('.item-btn.expanded').forEach(b=>b.classList.remove('expanded'));
+}
+
+function startTrade(itemId, reqRar) {
+  state.tradeTarget={itemId,reqRar};
+  state.zainoTab='raccolti';
+  updateZainoTabs();
+  document.getElementById('slotPanel').classList.remove('open');
+  document.getElementById('zainoOverlay').classList.add('open');
+  renderZaino(reqRar);
+}
+
+function completeTrade(slotIdx) {
+  if(!state.tradeTarget) return;
+  const tItem=ITEMS.find(i=>i.id===state.tradeTarget.itemId);
+  const given=state.zaino[state.zainoTab][slotIdx];
+  const bonus=RAR_ORDER[given.rarità]>RAR_ORDER[tItem.rarità];
+  // remove given
+  if(given.qty>1) given.qty--;
+  else state.zaino[state.zainoTab][slotIdx]=null;
+  // add received to raccolti
+  const empty=state.zaino.raccolti.findIndex(s=>s===null);
+  if(empty!==-1) state.zaino.raccolti[empty]={icon:tItem.icon,name:tItem.name,rarità:tItem.rarità,qty:1,scad:null};
+  state.tradeTarget=null;
+  closeModal('zainoOverlay');
+  if(bonus){state.moodLevel=Math.min(4,state.moodLevel+1);renderMood();showToast(`Scambio generoso! Lo Stregone sorride. ${tItem.icon} ottenuto`);}
+  else showToast(`Scambio completato — ${tItem.icon} ${tItem.name} ottenuto`);
+  document.querySelectorAll('.item-panel.open').forEach(p=>p.classList.remove('open'));
+  document.querySelectorAll('.item-btn.expanded').forEach(b=>b.classList.remove('expanded'));
+}
+
+function openZaino(highlightRarity=null) {
+  state.selectedSlot=null;
+  if(state.zainoTab==='diario') state.zainoTab='attivi';
+  document.getElementById('slotPanel').classList.remove('open');
+  document.getElementById('zainoGrid').style.display='grid';
+  document.getElementById('diarioList').style.display='none';
+  document.getElementById('zainoOverlay').classList.add('open');
+  updateZainoTabs();
+  renderZaino(highlightRarity);
+}
+
+function switchTab(tab) {
+  state.zainoTab=tab; state.selectedSlot=null;
+  document.getElementById('slotPanel').classList.remove('open');
+  updateZainoTabs();
+  if(tab==='diario'){
+    document.getElementById('zainoGrid').style.display='none';
+    document.getElementById('diarioList').style.display='block';
+    renderDiario();
+  } else {
+    document.getElementById('zainoGrid').style.display='grid';
+    document.getElementById('diarioList').style.display='none';
+    renderZaino();
+  }
+}
+
+function updateZainoTabs() {
+  ['tabAttivi','tabRaccolti','tabDiario'].forEach(id=>{
+    const tab=id.replace('tab','').toLowerCase();
+    document.getElementById(id).classList.toggle('active',state.zainoTab===tab);
+  });
+}
+
+function renderDiario() {
+  const list=document.getElementById('diarioList');
+  list.innerHTML='';
+  if(state.diario.length===0){
+    list.innerHTML='<li class="diario-empty">Nessuna massima ricevuta ancora.<br>Dialoga con lo Stregone.</li>';
+    return;
+  }
+  [...state.diario].reverse().forEach(entry=>{
+    const li=document.createElement('li');
+    li.className='diario-entry';
+    li.innerHTML=`<div class="diario-massima">"${entry.massima}"</div><div class="diario-data">${entry.data}</div>`;
+    list.appendChild(li);
+  });
+}
+
+function selectSlot(i) {
+  const item=state.zaino[state.zainoTab][i];
+  if(!item) return;
+  state.selectedSlot=i;
+  document.getElementById('slotPanelName').textContent=`${item.icon} ${item.name}${item.qty>1?' (×'+item.qty+')':''}`;
+  document.getElementById('slotPanel').classList.add('open');
+}
+
+function useSlotItem() {
+  if(state.selectedSlot===null) return;
+  const items=state.zaino[state.zainoTab];
+  const item=items[state.selectedSlot];
+  if(!item) return;
+  if(item.qty>1) item.qty--;
+  else items[state.selectedSlot]=null;
+  state.selectedSlot=null;
+  document.getElementById('slotPanel').classList.remove('open');
+  renderZaino(); showToast(`${item.icon} ${item.name} utilizzato`);
+}
+
+function throwSlotItem() {
+  if(state.selectedSlot===null) return;
+  const items=state.zaino[state.zainoTab];
+  const item=items[state.selectedSlot];
+  items[state.selectedSlot]=null;
+  state.selectedSlot=null;
+  document.getElementById('slotPanel').classList.remove('open');
+  renderZaino(); showToast(`${item.icon} ${item.name} rimosso`);
+}
+
+function openVendi() {
+  state.sellSelected.clear();
+  state.zainoTab='attivi';
+  document.getElementById('sellTotal').textContent='';
+  document.getElementById('btnConfirmSell').disabled=true;
+  document.getElementById('vendiOverlay').classList.add('open');
+  renderZaino(null, true);
+}
+
+function toggleSellSelect(i) {
+  const item=state.zaino[state.zainoTab][i];
+  if(!item) return;
+  if(state.sellSelected.has(i)) state.sellSelected.delete(i);
+  else state.sellSelected.add(i);
+  updateSellTotal(); renderZaino(null, true);
+}
+
+function updateSellTotal() {
+  let total=0;
+  state.sellSelected.forEach(i=>{
+    const item=state.zaino[state.zainoTab][i];
+    if(item) total+=Math.floor((BASE_PRICES[item.rarità]||15)*SELL_RATIO*item.qty);
+  });
+  document.getElementById('sellTotal').textContent=state.sellSelected.size>0?`Riceverai: ◈ ${total}`:'';
+  document.getElementById('btnConfirmSell').disabled=state.sellSelected.size===0;
+}
+
+function confirmSell() {
+  let total=0;
+  Array.from(state.sellSelected).sort((a,b)=>b-a).forEach(i=>{
+    const item=state.zaino[state.zainoTab][i];
+    if(item){total+=Math.floor((BASE_PRICES[item.rarità]||15)*SELL_RATIO*item.qty);state.zaino[state.zainoTab][i]=null;}
+  });
+  state.valuta+=total; state.sellSelected.clear();
+  renderValuta(); closeModal('vendiOverlay');
+  showToast(`◈ +${total} monete ottenute`);
+}
+
+function openDialoga() {
+  document.getElementById('dialogaOutput').textContent='Le parole dello Stregone appariranno qui.';
+  document.getElementById('dialogaOverlay').classList.add('open');
+}
+
+function askStregone() {
+  if(state.valuta<1){showToast('Non hai abbastanza valuta');return}
+  state.valuta-=1; renderValuta();
+  const massima=MASSIME[Math.floor(Math.random()*MASSIME.length)];
+  const now=new Date();
+  const data=now.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'})+' '+now.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  state.diario.push({massima, data});
+  const el=document.getElementById('dialogaOutput');
+  el.style.opacity=0;
+  setTimeout(()=>{el.textContent=`"${massima}"`;el.style.opacity=1;},300);
+}
+
+function openRecensione() {
+  document.getElementById('recensioneText').value='';
+  document.getElementById('recensioneOverlay').classList.add('open');
+}
+
+function sendRecensione() {
+  const txt=document.getElementById('recensioneText').value.trim();
+  if(!txt){showToast('Scrivi qualcosa prima di inviare');return}
+  state.moodLevel=Math.min(4,state.moodLevel+1);
+  renderMood(); closeModal('recensioneOverlay');
+  showToast('Recensione inviata — lo Stregone ha ascoltato');
+}
+
+function lasciareMancia() {
+  if(state.manciaData){showToast('Hai già lasciato la mancia oggi');return}
+  const cheapest=ITEMS.filter(i=>i.price).sort((a,b)=>a.price-b.price)[0];
+  if(state.valuta<cheapest.price){showToast('Non hai abbastanza valuta');return}
+  state.valuta-=cheapest.price; state.manciaData=true;
+  state.moodLevel=Math.min(4,state.moodLevel+1);
+  renderValuta(); renderMood();
+  showToast('◈ Mancia lasciata — lo Stregone annuisce');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  state.tradeTarget=null; state.selectedSlot=null;
+}
+
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+init();
+</script>
+</body>
+</html>
